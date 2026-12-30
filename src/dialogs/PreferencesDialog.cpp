@@ -44,6 +44,40 @@ PreferencesDialog::PreferencesDialog(ApplicationSettings *settings, QWidget *par
     MapSettingToCheckBox(ui->checkBoxMenuBar, &ApplicationSettings::showMenuBar, &ApplicationSettings::setShowMenuBar, &ApplicationSettings::showMenuBarChanged);
     MapSettingToCheckBox(ui->checkBoxToolBar, &ApplicationSettings::showToolBar, &ApplicationSettings::setShowToolBar, &ApplicationSettings::showToolBarChanged);
     MapSettingToCheckBox(ui->checkBoxStatusBar, &ApplicationSettings::showStatusBar, &ApplicationSettings::setShowStatusBar, &ApplicationSettings::showStatusBarChanged);
+    ui->comboBoxTheme->setCurrentIndex(static_cast<int>(settings->theme()));
+    connect(ui->comboBoxTheme, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=, this](int index) {
+        settings->setTheme(static_cast<ApplicationSettings::ThemeMode>(index));
+    });
+    connect(settings, &ApplicationSettings::themeChanged, this, [=, this](ApplicationSettings::ThemeMode mode) {
+        ui->comboBoxTheme->setCurrentIndex(static_cast<int>(mode));
+    });
+
+    // Selection color: map combo index to a #RRGGBB hex string.
+    // The editor is re-themed live via selectionColorChanged -> applyEditorTheme.
+    static const char * const selectionColors[] = {
+        "#264F78",  // Blue (VS Code)
+        "#CC7A00",  // Orange
+        "#4EC9B0",  // Green
+        "#C586C0",  // Purple
+        "#5A5A5A",  // Gray
+    };
+    static const int selectionColorCount = 5;
+    // Find current index from stored color (case-insensitive)
+    int selIdx = 0;
+    const QString curColor = settings->selectionColor().toUpper();
+    for (int i = 0; i < selectionColorCount; ++i) {
+        if (curColor == QString::fromLatin1(selectionColors[i]).toUpper()) {
+            selIdx = i;
+            break;
+        }
+    }
+    ui->comboBoxSelectionColor->setCurrentIndex(selIdx);
+    connect(ui->comboBoxSelectionColor, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=, this](int index) {
+        if (index >= 0 && index < selectionColorCount) {
+            settings->setSelectionColor(QString::fromLatin1(selectionColors[index]));
+        }
+    });
+
     MapSettingToCheckBox(ui->checkBoxRecenterSearchDialog, &ApplicationSettings::centerSearchDialog, &ApplicationSettings::setCenterSearchDialog, &ApplicationSettings::centerSearchDialogChanged);
 
     MapSettingToGroupBox(ui->gbxRestorePreviousSession, &ApplicationSettings::restorePreviousSession, &ApplicationSettings::setRestorePreviousSession, &ApplicationSettings::restorePreviousSessionChanged);
