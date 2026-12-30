@@ -8,6 +8,33 @@ Though the application overall is stable and usable, it should not be considered
 
 There are numerous bugs and half working implementations. Pull requests are greatly appreciated.
 
+## Fork Changes: Dark Mode
+
+This fork adds full **dark mode** support with three theme modes:
+
+| Mode | Behavior |
+|---|---|
+| **Follow system** (default in upstream) | Adapts to the OS color scheme (`QStyleHints::colorScheme()`) |
+| **Light** | Forces the classic light theme |
+| **Dark** (default in this fork) | Forces a dark theme — editor, syntax highlighting, Lua console, and entire UI |
+
+### What's included
+
+- **Editor:** dark background (`#1E1E1E`), light text (`#D4D4D4`), dark fold markers, caret line, indent guides, and brace matching — all theme-aware.
+- **Syntax highlighting:** all 88 language files stay legible on dark via automatic luminance-based color remapping (`isTooDarkOnDark()` / `remapColor()` in `init.lua`). No language file was edited.
+- **Selection color:** configurable from Preferences → "Selection color" (Blue/Orange/Green/Purple/Gray). Default is VS-Code blue `#264F78`.
+- **Lua console:** themed with a dark palette and error styling.
+- **Preferences UI:** new "Theme" combo (Follow system / Light / Dark) and "Selection color" combo.
+- **Dark stylesheet:** `npp-dark.css` for docks, tabs, and status bar (VS-Code-style).
+
+### Installation (Debian 13)
+
+```bash
+sudo dpkg -i notepadnext_0.15-1_amd64.deb
+```
+
+The `.deb` is built against Debian 13 (trixie) / Qt 6.8.2 and includes the desktop launcher and icon.
+
 ![screenshot](/doc/screenshot.png)
 
 # Installation
